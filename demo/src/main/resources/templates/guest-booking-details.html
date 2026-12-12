@@ -93,6 +93,75 @@
       </aside>
 
     </div>
+
+    <div style="margin-top: 30px;">
+
+    <p th:if="${reviewSuccess}"
+       th:text="${reviewSuccess}"
+       style="color: green; font-weight: bold;">
+    </p>
+
+    <p th:if="${reviewError}"
+       th:text="${reviewError}"
+       style="color: #c62828; font-weight: bold;">
+    </p>
+
+    <div class="host-bookings-card" th:if="${canReview}">
+
+            <h3>Leave a review</h3>
+
+            <p>How was your stay? Share your experience!</p>
+
+            <form th:action="@{/reviews}" method="post">
+
+                <input type="hidden"
+                      name="bookingId"
+                      th:value="${booking.id}">
+
+                <label for="rating">Your rating</label>
+
+                <select id="rating"
+                        name="rating"
+                        required
+                        style="display:block; padding:12px; margin:12px 0 20px;">
+
+                    <option value="">Select a rating</option>
+                    <option value="5">★★★★★ - Excellent</option>
+                    <option value="4">★★★★☆ - Very good</option>
+                    <option value="3">★★★☆☆ - Good</option>
+                    <option value="2">★★☆☆☆ - Fair</option>
+                    <option value="1">★☆☆☆☆ - Poor</option>
+
+                </select>
+
+                <label for="comment">Your review</label>
+
+                <textarea id="comment"
+                          name="comment"
+                          rows="5"
+                          maxlength="2000"
+                          placeholder="Tell us about your experience..."
+                          required
+                          style="display:block; width:100%; padding:12px; margin:12px 0 20px;"></textarea>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Review
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="host-bookings-card"
+            th:if="${hasReview}"
+            style="margin-top:20px;">
+
+            <h3>Review submitted</h3>
+            <p>You have already reviewed this stay.</p>
+
+        </div>
+
+    </div>
   </section>
 </main>
 
