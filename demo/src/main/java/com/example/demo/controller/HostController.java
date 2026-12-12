@@ -11,14 +11,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.domain.Property;
 import com.example.demo.domain.User;
 import com.example.demo.dto.PropertyForm;
 import com.example.demo.service.BookingService;
+import com.example.demo.service.DeletionService;
 import com.example.demo.service.PropertyService;
 import com.example.demo.service.UserService;
-
 
 @Controller
 public class HostController {
@@ -26,13 +27,18 @@ public class HostController {
     private final UserService userService;
     private final PropertyService propertyService;
     private final BookingService bookingService;
+    private final DeletionService deletionService;
 
-    public HostController(UserService userService,
-                          PropertyService propertyService,
-                          BookingService bookingService) {
+    public HostController(
+            UserService userService,
+            PropertyService propertyService,
+            BookingService bookingService,
+            DeletionService deletionService) {
+
         this.userService = userService;
         this.propertyService = propertyService;
         this.bookingService = bookingService;
+        this.deletionService = deletionService;
     }
 
     @GetMapping("/properties")
@@ -186,5 +192,32 @@ public class HostController {
         propertyService.save(existingProperty);
 
         return "redirect:/host/properties/" + id;
+    }
+
+    @PostMapping("/host/properties/{id}/delete")
+    public String deleteProperty(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        if (authentication == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            deletionService.deleteProperty(id, authentication.getName());
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "Property deleted successfully");
+
+            return "redirect:/properties";
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "deleteError", e.getMessage());
+
+            return "redirect:/host/properties/" + id;
+        }
     }
 }

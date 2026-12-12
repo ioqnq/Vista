@@ -1,29 +1,38 @@
 package com.example.demo.controller;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.UUID;
+
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.domain.RegisterForm;
 import com.example.demo.domain.User;
+import com.example.demo.service.DeletionService;
 import com.example.demo.service.UserService;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.UUID;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class AuthController {
 
     private final UserService userService;
+    private final DeletionService deletionService;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, DeletionService deletionService) {
+
         this.userService = userService;
+        this.deletionService = deletionService;
     }
 
     @GetMapping("/register")
@@ -110,5 +119,36 @@ public class AuthController {
         userService.save(user);
 
         return "redirect:/profile";
+    }
+
+    @PostMapping("/profile/delete")
+    public String deleteAccount(
+            @RequestParam("password") String password,
+            Authentication authentication,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            RedirectAttributes redirectAttributes) {
+
+        if (authentication == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            deletionService.deleteAccount(
+                    authentication.getName(), password);
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "deleteError", e.getMessage());
+
+            return "redirect:/profile";
+        }
+
+        // Logout after account deletion
+        new SecurityContextLogoutHandler()
+                .logout(request, response, authentication);
+
+        return "redirect:/login?deleted";
     }
 }

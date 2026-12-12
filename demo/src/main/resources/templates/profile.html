@@ -10,7 +10,43 @@
 
 <div th:replace="~{fragments/header :: topbar}"></div>
 
-<main class="page-shell">
+  <main class="page-shell">
+    <div style="margin-top: 35px; padding-top: 25px; border-top: 1px solid #ddd;">
+
+      <h3 style="color: #c62828;">Delete Account</h3>
+
+      <p>
+          Permanently delete your account.
+          This action cannot be undone.
+      </p>
+
+      <p th:if="${deleteError}"
+        th:text="${deleteError}"
+        style="color: #c62828;">
+      </p>
+
+      <form th:action="@{/profile/delete}"
+            method="post"
+            onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
+
+          <label for="deletePassword">
+              Confirm your password:
+          </label>
+
+          <input type="password"
+                id="deletePassword"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+                style="display:block; padding:12px; margin:12px 0; border:1px solid #ddd; border-radius:8px;">
+
+          <button type="submit" class="btn btn-danger">
+              Delete My Account
+          </button>
+      </form>
+
+  </div>
   <section class="list-card">
     <div class="section-head">
       <h2>My profile</h2>

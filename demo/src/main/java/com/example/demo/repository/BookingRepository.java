@@ -9,4 +9,7 @@ import com.example.demo.domain.Booking;
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByPropertyId(Long propertyId);
     List<Booking> findByEmail(String email);
+    boolean existsByPropertyId(Long propertyId);
+
+    boolean existsByEmail(String email);
 }

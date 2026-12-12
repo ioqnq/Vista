@@ -57,12 +57,12 @@
         </div>
 
         <div class="filter-section">
-          <h4>Max Capacity: <span th:text="${param.minGuests != null ? param.minGuests[0] : '30'}"></span></h4>
+         <h4>Minimum guests: <span th:text="${param.minGuests != null ? param.minGuests[0] : '1'}"></span></h4>
           <div class="range-row">
             <span>1</span>
             <span>30</span>
           </div>
-          <input type="range" id="sidebarPeople" name="minGuests" min="1" max="30" th:value="${param.minGuests != null ? param.minGuests[0] : 30}" onchange="this.form.submit()">
+          <input type="range" id="sidebarPeople" name="minGuests" min="1" max="30" th:value="${param.minGuests != null ? param.minGuests[0] : 1}" onchange="this.form.submit()">
         </div>
 
         <div class="filter-section">

@@ -18,9 +18,23 @@
 
       <div class="host-top-actions">
         <a th:href="@{/host/properties/edit/{id}(id=${property.id})}" class="btn btn-primary">Edit property</a>
+        <form th:action="@{/host/properties/{id}/delete(id=${property.id})}"
+              method="post"
+              onsubmit="return confirm('Are you sure you want to delete this property?');">
+
+            <button type="submit" class="btn btn-danger">
+                Delete Property
+            </button>
+
+        </form>
         <a th:href="@{/properties}" class="btn btn-primary">Back to properties</a>
       </div>
     </div>
+
+    <p th:if="${deleteError}"
+      th:text="${deleteError}"
+      style="color: #c62828;">
+    </p>
 
     <div class="host-details-layout">
 
