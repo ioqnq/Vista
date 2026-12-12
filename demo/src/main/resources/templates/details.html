@@ -119,34 +119,65 @@
   </section>
 
   <section class="details-card">
-    <h3>Latest reviews</h3>
 
-    <div class="reviews-grid">
-      <div class="review-card">
-        <div class="review-stars">☆☆☆☆☆</div>
-        <h4>Review title</h4>
-        <p>Beautiful place, great location and very clean.</p>
-        <div class="reviewer-info">
-          <img src="https://i.pravatar.cc/150?img=1" alt="Reviewer">
-          <div class="reviewer-details">
-            <strong>Reviewer name</strong>
-            <span class="review-date">Date</span>
-          </div>
-        </div>
+    <h3>Guest reviews</h3>
+
+      <div th:if="${reviewAverage != null}"
+          style="margin-bottom:20px;">
+
+          <strong th:text="${#numbers.formatDecimal(reviewAverage, 1, 1)} + ' / 5'">
+              4.5 / 5
+          </strong>
+
+          <span th:text="'(' + ${#lists.size(reviews)} + ' reviews)'">
+              (2 reviews)
+          </span>
+
       </div>
-      <div class="review-card">
-        <div class="review-stars">☆☆☆☆☆</div>
-        <h4>Review title</h4>
-        <p>Beautiful place, great location and very clean.</p>
-        <div class="reviewer-info">
-          <img src="https://i.pravatar.cc/150?img=2" alt="Reviewer">
-          <div class="reviewer-details">
-            <strong>Reviewer name</strong>
-            <span class="review-date">Date</span>
+
+      <p th:if="${#lists.isEmpty(reviews)}">
+          No reviews yet. Be the first to share your experience!
+      </p>
+
+      <div class="reviews-grid">
+
+          <div class="review-card"
+              th:each="review : ${reviews}">
+
+              <div class="review-stars">
+
+                  <span th:each="star : ${#numbers.sequence(1, 5)}"
+                        th:text="${star <= review.rating ? '★' : '☆'}">
+                      ★
+                  </span>
+
+              </div>
+
+              <p th:text="${review.comment}">
+                  Beautiful place, great location!
+              </p>
+
+              <div class="reviewer-info">
+
+                  <div class="reviewer-details">
+
+                      <strong th:text="${review.reviewerName}">
+                          Guest
+                      </strong>
+
+                      <span class="review-date"
+                            th:text="${review.createdAt}">
+                          2026-12-12
+                      </span>
+
+                  </div>
+
+              </div>
+
           </div>
-        </div>
+
       </div>
-    </div>
+
   </section>
 
 </main>

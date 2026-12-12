@@ -14,16 +14,23 @@ import com.example.demo.domain.BookingForm;
 import com.example.demo.domain.Property;
 import com.example.demo.service.BookingService;
 import com.example.demo.service.PropertyService;
+import com.example.demo.service.ReviewService;
 
 @Controller
 public class BookingController {
 
     private final BookingService bookingService;
     private final PropertyService propertyService;
+    private final ReviewService reviewService;
 
-    public BookingController(BookingService bookingService, PropertyService propertyService) {
+    public BookingController(
+            BookingService bookingService,
+            PropertyService propertyService,
+            ReviewService reviewService) {
+
         this.bookingService = bookingService;
         this.propertyService = propertyService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/booking-details/{propertyId}")
@@ -116,6 +123,9 @@ public class BookingController {
 
         model.addAttribute("booking", booking);
         model.addAttribute("property", property);
+        model.addAttribute("canReview", reviewService.canReview(booking, authentication.getName()));
+
+        model.addAttribute("hasReview", reviewService.hasReview(booking.getId()));
 
         return "guest-booking-details";
     }

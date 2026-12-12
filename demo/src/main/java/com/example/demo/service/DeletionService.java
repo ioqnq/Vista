@@ -11,6 +11,7 @@ import com.example.demo.domain.Property;
 import com.example.demo.domain.User;
 import com.example.demo.repository.BookingRepository;
 import com.example.demo.repository.PropertyRepository;
+import com.example.demo.repository.ReviewRepository;
 import com.example.demo.repository.UserRepository;
 
 @Service
@@ -20,17 +21,20 @@ public class DeletionService {
     private final PropertyRepository propertyRepository;
     private final BookingRepository bookingRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ReviewRepository reviewRepository;
 
     public DeletionService(
             UserRepository userRepository,
             PropertyRepository propertyRepository,
             BookingRepository bookingRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            ReviewRepository reviewRepository) {
 
         this.userRepository = userRepository;
         this.propertyRepository = propertyRepository;
         this.bookingRepository = bookingRepository;
         this.passwordEncoder = passwordEncoder;
+        this.reviewRepository = reviewRepository;
     }
 
     // Delete a property owned by the logged-in HOST
@@ -61,6 +65,8 @@ public class DeletionService {
             throw new IllegalArgumentException(
                     "This property has bookings and cannot be deleted");
         }
+
+        reviewRepository.deleteByPropertyId(propertyId);
 
         propertyRepository.delete(property);
     }
@@ -97,6 +103,10 @@ public class DeletionService {
                         "Your properties have bookings. " +
                         "Resolve them before deleting your account");
             }
+        }
+
+        for (Property property : properties) {
+            reviewRepository.deleteByPropertyId(property.getId());
         }
 
         // Delete owned properties and their image records
