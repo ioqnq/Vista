@@ -64,6 +64,7 @@ public class SecurityConfig {
                 .requestMatchers("/host-properties").hasRole("HOST")
                 .requestMatchers("/profile/delete").authenticated()
                 .requestMatchers("/host/properties/**").hasRole("HOST")
+                .requestMatchers("/reviews").authenticated()
                 .anyRequest().permitAll()
             )
             .formLogin(form -> form
