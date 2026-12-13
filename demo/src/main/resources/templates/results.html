@@ -11,6 +11,14 @@
 <div th:replace="~{fragments/header :: topbar}"></div>
 
 <main class="page-shell">
+
+  <div class="vista-page-intro">
+      <span class="vista-eyebrow">Discover your next destination</span>
+
+      <h1>Find your perfect stay.</h1>
+
+  </div>
+
   <form th:action="@{/results}" method="get" id="filterForm">
 
     <section class="search-panel">
@@ -81,6 +89,16 @@
       </aside>
 
       <section class="results-content">
+
+        <div class="vista-results-heading">
+        <div>
+            <h2>Explore stays</h2>
+                <p th:text="|${propertyPage.totalElements} stays available|">
+                    Available stays
+                </p>
+            </div>
+        </div>
+
         <div class="toolbar">
           <button class="btn btn-primary btn-map" type="button">Show on map</button>
 
@@ -106,26 +124,65 @@
             <a class="fav-btn" href="#">❤</a>
             <img th:src="@{${property.imageUrl}}" alt="Property image">
             <div class="property-body">
+
+              <span class="vista-property-type"
+                    th:text="${property.propertyType != null ? #strings.replace(property.propertyType, '_', ' ') : 'Stay'}">
+                  Apartment
+              </span>
+
               <h3 th:text="${property.name}">Property name</h3>
               <p class="muted-text" th:text="${property.location}">Rome</p>
               <div class="meta-row">
                 <span class="rating">★ <span th:text="${property.rating}">4.8</span></span>
               </div>
               <p class="price" th:text="'$' + ${property.pricePerNight}">$200</p>
-              <a th:href="@{/details/{id}(id=${property.id})}" class="btn btn-primary btn-small">Details</a>
+              <a th:href="@{/details/{id}(id=${property.id})}" class="btn btn-primary btn-small">View details</a>
             </div>
           </article>
         </div>
 
-        <div class="pagination">
-          <span class="muted">← Previous</span>
-          <span class="page current">1</span>
-          <span class="page">2</span>
-          <span class="page">3</span>
-          <span class="page">…</span>
-          <span class="page">5</span>
-          <span class="page">Next →</span>
+        <p th:if="${#lists.isEmpty(properties)}"
+          class="muted-text"
+          style="margin-top: 20px;">
+            No properties match your search.
+        </p>
+
+        
+        <!-- Pagination -->
+        <div class="pagination"
+            th:if="${propertyPage.totalPages > 1}">
+
+            <!-- Previous page -->
+            <button type="submit"
+                    class="page"
+                    name="page"
+                    th:value="${propertyPage.number - 1}"
+                    th:disabled="${propertyPage.first}">
+                ← Previous
+            </button>
+
+            <!-- Page numbers -->
+            <button type="submit"
+                    class="page"
+                    name="page"
+                    th:each="pageNumber : ${#numbers.sequence(0, propertyPage.totalPages - 1)}"
+                    th:value="${pageNumber}"
+                    th:text="${pageNumber + 1}"
+                    th:classappend="${pageNumber == propertyPage.number} ? 'current' : ''">
+                1
+            </button>
+
+            <!-- Next page -->
+            <button type="submit"
+                    class="page"
+                    name="page"
+                    th:value="${propertyPage.number + 1}"
+                    th:disabled="${propertyPage.last}">
+                Next →
+            </button>
+
         </div>
+
       </section>
     </section>
   </form>
@@ -156,6 +213,8 @@
     sessionStorage.setItem("scrollPos", window.scrollY);
   });
 </script>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>
 </html>

@@ -9,13 +9,34 @@
 <body>
 
 <div th:replace="~{fragments/header :: topbar}"></div>
-
 <main class="page-shell">
-  <section class="host-page">
-    <div class="host-list-card">
-      <div class="host-section-head">
-        <h2>My properties</h2>
-        <a th:href="@{/properties/add}" class="btn btn-primary">Add property</a>
+  <section class="vista-section">
+    <div class="vista-panel">
+
+      <div class="vista-page-header">
+        <div>
+          <span class="vista-section-label">Host dashboard</span>
+          <h1>My Properties</h1>
+          <p class="vista-page-subtitle">
+            Manage your listings and keep your properties up to date.
+          </p>
+        </div>
+
+        <a th:href="@{/properties/add}"
+           class="btn btn-primary">
+          + Add Property
+        </a>
+      </div>
+
+      <div class="vista-properties-summary">
+        <span class="vista-count-badge"
+              th:text="|${properties == null ? 0 : #lists.size(properties)} properties|">
+          0 properties
+        </span>
+
+        <span class="vista-summary-hint">
+          Your property listings
+        </span>
       </div>
 
       <div class="host-grid">
@@ -34,6 +55,8 @@
     </div>
   </section>
 </main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>
 </html>

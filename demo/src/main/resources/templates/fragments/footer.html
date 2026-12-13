@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+<footer th:fragment="footer" class="vista-footer">
+
+    <div class="footer-container">
+
+        <!-- Brand -->
+        <div class="footer-brand">
+            <a th:href="@{/results}" class="footer-logo">
+                Vista
+            </a>
+
+            <p>
+                Discover beautiful places, find your perfect stay
+                and make every journey memorable.
+            </p>
+        </div>
+
+        <!-- Explore -->
+        <div class="footer-column">
+            <h4>Explore</h4>
+
+            <a th:href="@{/results}">Discover stays</a>
+            <a th:href="@{/become-host}">Become a host</a>
+        </div>
+
+        <!-- Account -->
+        <div class="footer-column">
+            <h4>Account</h4>
+
+            <a th:href="@{/profile}"
+               sec:authorize="isAuthenticated()">
+                My profile
+            </a>
+
+            <a th:href="@{/guest-bookings}"
+            sec:authorize="isAuthenticated()">
+                My Trips
+            </a>
+
+            <a th:href="@{/properties}"
+               sec:authorize="hasAnyAuthority('HOST', 'ROLE_HOST')">
+                My properties
+            </a>
+
+            <a th:href="@{/login}"
+               sec:authorize="isAnonymous()">
+                Log in
+            </a>
+
+            <a th:href="@{/register}"
+               sec:authorize="isAnonymous()">
+                Sign up
+            </a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <span>
+            © <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2026</span>
+            Vista. All rights reserved.
+        </span>
+
+        <span>Made for memorable stays.</span>
+    </div>
+
+</footer>
+
+</body>
+</html>

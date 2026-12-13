@@ -2,7 +2,8 @@ package com.example.demo.repository;
 
 import java.util.List;
 
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,7 +30,7 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
             "(:parking IS NULL OR p.parkingSpace = true) AND " +
             "(:restaurant IS NULL OR p.restaurant = true) AND " +
             "(:frontDesk IS NULL OR p.frontDesk = true)")
-    List<Property> findWithFilters(
+    Page<Property> findWithFilters(
             @Param("location") String location,
             @Param("maxPrice") Double maxPrice,
             @Param("minGuests") Integer minGuests,
@@ -40,6 +41,6 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
             @Param("parking") Boolean parking,
             @Param("restaurant") Boolean restaurant,
             @Param("frontDesk") Boolean frontDesk,
-            Sort sort
+            Pageable pageable
     );
 }

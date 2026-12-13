@@ -11,10 +11,22 @@
 <div th:replace="~{fragments/header :: topbar}"></div>
 
 <main class="page-shell">
-  <section class="host-page">
-    <div class="host-list-card">
-      <div class="host-section-head">
-        <h2>My bookings</h2>
+  <section class="vista-section">
+    <div class="vista-panel">
+
+      <div class="vista-page-header">
+        <div>
+          <span class="vista-section-label">Your trips</span>
+          <h1>My Bookings</h1>
+          <p class="vista-page-subtitle">
+            View your reservations and manage your upcoming stays.
+          </p>
+        </div>
+
+        <span class="vista-count-badge"
+              th:text="|${bookings == null ? 0 : #lists.size(bookings)} bookings|">
+          0 bookings
+        </span>
       </div>
 
       <div th:if="${bookings == null or #lists.isEmpty(bookings)}" class="booking-empty">
@@ -75,6 +87,8 @@
     </div>
   </section>
 </main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>
 </html>

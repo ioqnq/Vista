@@ -310,3 +310,89 @@
 
 .nav-arrow.prev { left: 20px; }
 .nav-arrow.next { right: 20px; }
+
+
+
+/* =====================================
+   VISTA - MODERN PROPERTY DETAILS
+   ===================================== */
+
+.details-card {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+.property-info h1 {
+    font-size: 30px;
+    letter-spacing: -0.6px;
+}
+
+.image-gallery img {
+    border-radius: 16px;
+    transition: filter 0.25s ease;
+}
+
+.image-gallery img:hover {
+    opacity: 1;
+    filter: brightness(0.94);
+}
+
+.detail-chip {
+    background: #edf7e7;
+    color: #477a2d;
+    border: 1px solid #e0efd6;
+}
+
+.input-col {
+    min-width: 130px;
+}
+
+.input-col input,
+.input-col select {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0 12px;
+    background: #fcfdfb;
+    font-family: inherit;
+}
+
+.input-col input:focus,
+.input-col select:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(132, 196, 79, 0.14);
+}
+
+.form-row {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.review-card {
+    background: #fcfdfb;
+    border-color: var(--border);
+    border-radius: 16px;
+}
+
+.review-stars {
+    color: #dda72f;
+}
+
+@media (max-width: 768px) {
+    .property-info h1 {
+        font-size: 25px;
+    }
+
+    .details-card {
+        padding: 20px;
+    }
+
+    .image-gallery {
+        height: 300px;
+        gap: 8px;
+    }
+}
