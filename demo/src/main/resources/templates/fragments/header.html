@@ -35,7 +35,7 @@
   </div>
 
   <div class="nav-right">
-    <a th:href="@{/guest-bookings}" class="mini-pill" sec:authorize="hasAnyAuthority('GUEST', 'ROLE_GUEST')">Bookings</a>
+    <a th:href="@{/guest-bookings}" class="mini-pill" sec:authorize="isAuthenticated()"> My Trips </a>
 
     <a th:href="@{/properties}" class="mini-pill" sec:authorize="hasAnyAuthority('HOST', 'ROLE_HOST')">Properties</a>
 

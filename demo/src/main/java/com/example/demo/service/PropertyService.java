@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -39,37 +42,82 @@ public class PropertyService {
         return propertyRepository.findByLocationContainingIgnoreCase(location);
     }
 
-    public List<Property> getFilteredProperties(String location, Double maxPrice, Integer minGuests,
-                                                List<String> propertyTypes, Boolean allowsPets, Boolean smokingArea,
-                                                Boolean breakfast, Boolean parking, Boolean restaurant, Boolean frontDesk,
-                                                String sortType) {
+    public Page<Property> getFilteredProperties(
+            String location,
+            Double maxPrice,
+            Integer minGuests,
+            List<String> propertyTypes,
+            Boolean allowsPets,
+            Boolean smokingArea,
+            Boolean breakfast,
+            Boolean parking,
+            Boolean restaurant,
+            Boolean frontDesk,
+            String sortType,
+            int page) {
 
-        // If the user submits an empty string for location, we turn it into null
+        // Empty location means no location filter
         if (location != null && location.isBlank()) {
             location = null;
         }
 
-        // If no checkboxes are selected for property types, assume they want to search ALL types
+        // Include all property types by default
         if (propertyTypes == null || propertyTypes.isEmpty()) {
-            propertyTypes = List.of("VILLA", "HOTEL_ROOM", "APARTMENT", "HOUSE", "CABIN");
+            propertyTypes = List.of(
+                    "VILLA",
+                    "HOTEL_ROOM",
+                    "APARTMENT",
+                    "HOUSE",
+                    "CABIN"
+            );
         }
 
-        // --- Sorting Logic ---
+        // Preserve the existing sorting functionality
         Sort sort;
+
         if ("priceAsc".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.ASC, "pricePerNight");
+            sort = Sort.by(Sort.Direction.ASC, "pricePerNight")
+                    .and(Sort.by("id"));
+
         } else if ("priceDesc".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.DESC, "pricePerNight");
+            sort = Sort.by(Sort.Direction.DESC, "pricePerNight")
+                    .and(Sort.by("id"));
+
         } else if ("ratingDesc".equals(sortType)) {
-            sort = Sort.by(Sort.Direction.DESC, "rating");
+            sort = Sort.by(Sort.Direction.DESC, "rating")
+                    .and(Sort.by("id"));
+
         } else {
-            sort = Sort.by(Sort.Direction.DESC, "id"); // Default "New" (highest ID first)
+            sort = Sort.by(Sort.Direction.DESC, "id");
         }
 
-        return propertyRepository.findWithFilters(location, maxPrice, minGuests, propertyTypes,
-                allowsPets, smokingArea, breakfast, parking, restaurant, frontDesk, sort);
-    }
+        // Display 9 properties per page
+        int pageSize = 9;
 
+        // Pages start from 0 in Spring Data
+        int safePage = Math.max(page, 0);
+
+        Pageable pageable = PageRequest.of(
+                safePage,
+                pageSize,
+                sort
+        );
+
+        return propertyRepository.findWithFilters(
+                location,
+                maxPrice,
+                minGuests,
+                propertyTypes,
+                allowsPets,
+                smokingArea,
+                breakfast,
+                parking,
+                restaurant,
+                frontDesk,
+                pageable
+        );
+    }
+    
     public Property getPropertyById(Long id) {
         return propertyRepository.findById(id).orElse(null);
     }

@@ -76,6 +76,11 @@
         <span class="per-night">per night</span>
       </div>
 
+
+      <p th:if="${bookingError}"
+        th:text="${bookingError}"
+        style="color: #c62828; font-weight: 600;">
+      </p>
       <form th:action="@{/booking-details/{id}(id=${property.id})}" method="get">
 
         <input type="hidden" id="propAvailableFrom" th:value="${property.availableFrom}">
@@ -291,5 +296,10 @@
     modalImg.src = galleryUrls[index];
   }
 </script>
+
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+
 </body>
 </html>

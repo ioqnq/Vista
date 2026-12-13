@@ -45,6 +45,15 @@ public class BookingService {
             throw new IllegalArgumentException("Property not found");
         }
 
+        // A host cannot book their own property
+        if (property.getHostEmail() != null &&
+                property.getHostEmail().equalsIgnoreCase(loggedInUserEmail)) {
+
+            throw new IllegalArgumentException(
+                    "You cannot book your own property"
+            );
+        }
+
         long nights = calculateNights(form.getCheckIn(), form.getCheckOut());
 
         if (nights <= 0) {

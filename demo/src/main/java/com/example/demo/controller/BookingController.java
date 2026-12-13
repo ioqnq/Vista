@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.demo.domain.Booking;
 import com.example.demo.domain.BookingForm;
@@ -38,11 +39,25 @@ public class BookingController {
                                  @RequestParam String checkIn,
                                  @RequestParam String checkOut,
                                  @RequestParam int guests,
+                                 Authentication authentication,
+                                 RedirectAttributes redirectAttributes,
                                  Model model) {
         Property property = propertyService.getPropertyById(propertyId);
 
         if (property == null) {
             return "redirect:/results";
+        }
+
+        if (authentication != null &&
+                property.getHostEmail() != null &&
+                property.getHostEmail().equalsIgnoreCase(authentication.getName())) {
+
+            redirectAttributes.addFlashAttribute(
+                    "bookingError",
+                    "You cannot book your own property"
+            );
+
+            return "redirect:/details/" + propertyId;
         }
 
         BookingForm bookingForm = new BookingForm();
@@ -63,10 +78,27 @@ public class BookingController {
     }
 
     @PostMapping("/booking-details")
-    public String submitBooking(@ModelAttribute BookingForm bookingForm,
-                                Authentication authentication) {
-        Booking savedBooking = bookingService.createBooking(bookingForm, authentication.getName());
-        return "redirect:/payment/" + savedBooking.getId();
+    public String submitBooking(
+            @ModelAttribute BookingForm bookingForm,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        try {
+            Booking savedBooking = bookingService.createBooking(
+                    bookingForm,
+                    authentication.getName()
+            );
+
+            return "redirect:/payment/" + savedBooking.getId();
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "bookingError",
+                    e.getMessage()
+            );
+
+            return "redirect:/details/" + bookingForm.getPropertyId();
+        }
     }
 
     @GetMapping("/payment/{bookingId}")

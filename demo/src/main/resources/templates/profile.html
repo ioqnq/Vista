@@ -47,47 +47,53 @@
       </form>
 
   </div>
-  <section class="list-card">
-    <div class="section-head">
-      <h2>My profile</h2>
+  <section class="vista-panel">
+    <div class="vista-page-header">
+      <div>
+        <span class="vista-section-label">MY ACCOUNT</span>
+        <h1>My Profile</h1>
+        <p class="vista-page-subtitle">
+          Manage your personal information and account settings.
+        </p>
+      </div>
     </div>
 
     <div style="display: flex; justify-content: flex-start; margin-bottom: 30px;">
       <div style="position: relative;">
         <img th:src="${user?.profileImageUrl != null ? user.profileImageUrl : '/assets/defaultpfp.png'}"
-             alt="Profile Avatar"
-             style="width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 3px solid var(--green); box-shadow: var(--shadow);">
+          alt="Profile Avatar"
+          class="vista-profile-avatar">
       </div>
     </div>
 
-    <div class="booking-list" style="display: flex; flex-direction: column; gap: 20px;">
+    <div class="vista-profile-fields">
 
-      <div style="display: flex; flex-direction: row; gap: 40px; flex-wrap: wrap; width: 100%;">
+      <div class="vista-name-grid">
 
-        <article class="booking-item" style="width: 160px;">
+        <article class="vista-info-tile">
           <div>
             <h3>First name</h3>
             <p class="muted-text" th:text="${user.firstName}">Corina</p>
           </div>
         </article>
 
-        <article class="booking-item" style="width: 160px;">
+        <article class="vista-info-tile">
           <div>
             <h3>Last name</h3>
-            <p class="muted-text" th:text="${user.lastName}">Mihon</p>
+            <p class="muted-text" th:text="${user.lastName}">Corina</p>
           </div>
         </article>
 
       </div>
 
-      <article class="booking-item">
+      <article class="vista-info-tile">
         <div>
           <h3>Email</h3>
           <p class="muted-text" th:text="${user.email}">corina@example.com</p>
         </div>
       </article>
 
-      <article class="booking-item">
+      <article class="vista-info-tile">
         <div>
           <h3>Role</h3>
           <p class="muted-text" th:text="${user.role}">GUEST</p>
@@ -95,7 +101,7 @@
       </article>
     </div>
 
-    <div style="margin-top: 30px; display: flex; align-items: center; gap: 12px;">
+    <div class="vista-page-actions">
 
       <form th:action="@{/logout}" method="post" style="margin: 0;">
         <button class="btn btn-primary" type="submit">Logout</button>
@@ -108,6 +114,8 @@
     </div>
   </section>
 </main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 
 </body>
 </html>
