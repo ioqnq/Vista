@@ -1,25 +1,34 @@
 package com.example.demo.service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.domain.Booking;
 import com.example.demo.domain.BookingForm;
 import com.example.demo.domain.Property;
 import com.example.demo.repository.BookingRepository;
+import com.example.demo.repository.PropertyRepository;
 
 @Service
 public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final PropertyService propertyService;
+    private final PropertyRepository propertyRepository;
 
-    public BookingService(BookingRepository bookingRepository, PropertyService propertyService) {
+    public BookingService(
+            BookingRepository bookingRepository,
+            PropertyService propertyService,
+            PropertyRepository propertyRepository) {
+
         this.bookingRepository = bookingRepository;
         this.propertyService = propertyService;
+        this.propertyRepository = propertyRepository;
     }
 
     public List<Booking> getAllBookings() {
@@ -38,31 +47,134 @@ public class BookingService {
         return bookingRepository.findById(id).orElse(null);
     }
 
-    public Booking createBooking(BookingForm form, String loggedInUserEmail) {
-        Property property = propertyService.getPropertyById(form.getPropertyId());
+    public void validateBookingSelection(
+            Property property,
+            String checkIn,
+            String checkOut,
+            int guests) {
 
         if (property == null) {
             throw new IllegalArgumentException("Property not found");
         }
 
-        // A host cannot book their own property
+        if (checkIn == null || checkOut == null ||
+                checkIn.isBlank() || checkOut.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Please select check-in and check-out dates"
+            );
+        }
+
+        final LocalDate from;
+        final LocalDate to;
+
+        try {
+            from = LocalDate.parse(checkIn);
+            to = LocalDate.parse(checkOut);
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException(
+                    "Invalid date format", ex
+            );
+        }
+
+        if (from.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "Check-in cannot be in the past"
+            );
+        }
+
+        if (!to.isAfter(from)) {
+            throw new IllegalArgumentException(
+                    "Check-out must be after check-in"
+            );
+        }
+
+        if (guests < 1 || guests > property.getMaxGuests()) {
+            throw new IllegalArgumentException(
+                    "Number of guests must be between 1 and "
+                    + property.getMaxGuests()
+            );
+        }
+
+        if (property.getAvailableFrom() != null &&
+                from.isBefore(property.getAvailableFrom())) {
+
+            throw new IllegalArgumentException(
+                    "The property is not available from this date"
+            );
+        }
+
+        if (property.getAvailableTo() != null &&
+                to.isAfter(property.getAvailableTo())) {
+
+            throw new IllegalArgumentException(
+                    "The property is not available until this check-out date"
+            );
+        }
+
+        if (bookingRepository.countOverlappingBookings(
+                property.getId(),
+                checkIn,
+                checkOut) > 0) {
+
+            throw new IllegalArgumentException(
+                    "This property is already booked for the selected dates. "
+                    + "Choose another period."
+            );
+        }
+    }
+
+    @Transactional
+    public Booking createBooking(
+            BookingForm form,
+            String loggedInUserEmail) {
+
+        if (form.getPropertyId() == null) {
+            throw new IllegalArgumentException("Property not found");
+        }
+
+        Property property = propertyRepository
+                .findByIdForUpdate(form.getPropertyId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Property not found")
+                );
+
+        if (loggedInUserEmail == null ||
+                loggedInUserEmail.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Please sign in first"
+            );
+        }
+
+        // HOST cannot reserve their own property
         if (property.getHostEmail() != null &&
-                property.getHostEmail().equalsIgnoreCase(loggedInUserEmail)) {
+                property.getHostEmail()
+                        .equalsIgnoreCase(loggedInUserEmail)) {
 
             throw new IllegalArgumentException(
                     "You cannot book your own property"
             );
         }
 
-        long nights = calculateNights(form.getCheckIn(), form.getCheckOut());
+        // Check dates, guests and overlapping bookings
+        validateBookingSelection(
+                property,
+                form.getCheckIn(),
+                form.getCheckOut(),
+                form.getGuests()
+        );
 
-        if (nights <= 0) {
-            throw new IllegalArgumentException("Check-out must be after check-in");
-        }
+        long nights = calculateNights(
+                form.getCheckIn(),
+                form.getCheckOut()
+        );
 
-        double totalPrice = property.getPricePerNight() * nights;
+        double totalPrice =
+                property.getPricePerNight() * nights;
 
         Booking booking = new Booking();
+
         booking.setPropertyId(property.getId());
         booking.setPropertyName(property.getName());
         booking.setGuestFirstName(form.getFirstName());

@@ -1,9 +1,11 @@
 
 package com.example.demo.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,9 +35,39 @@ public class HomeController {
             @RequestParam(required = false) Boolean parkingSpace,
             @RequestParam(required = false) Boolean restaurant,
             @RequestParam(required = false) Boolean frontDesk,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkIn,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate checkOut,
             @RequestParam(defaultValue = "newest") String sort,
             @RequestParam(defaultValue = "0") int page,
             Model model) {
+
+        if ((checkIn == null) != (checkOut == null)) {
+
+                model.addAttribute(
+                        "searchError",
+                        "Please choose both check-in and check-out dates."
+                );
+
+                checkIn = null;
+                checkOut = null;
+
+                } else if (checkIn != null &&
+                        (checkIn.isBefore(LocalDate.now()) ||
+                        !checkOut.isAfter(checkIn))) {
+
+                model.addAttribute(
+                        "searchError",
+                        "Select valid dates: check-in cannot be in the past "
+                        + "and check-out must be later."
+                );
+
+                checkIn = null;
+                checkOut = null;
+        }
 
         Page<Property> propertyPage =
                 propertyService.getFilteredProperties(
@@ -49,6 +81,8 @@ public class HomeController {
                         parkingSpace,
                         restaurant,
                         frontDesk,
+                        checkIn,
+                        checkOut,
                         sort,
                         page
                 );

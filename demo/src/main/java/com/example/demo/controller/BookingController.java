@@ -60,6 +60,23 @@ public class BookingController {
             return "redirect:/details/" + propertyId;
         }
 
+        try {
+            bookingService.validateBookingSelection(
+                    property,
+                    checkIn,
+                    checkOut,
+                    guests
+            );
+        } catch (IllegalArgumentException ex) {
+
+            redirectAttributes.addFlashAttribute(
+                    "bookingError",
+                    ex.getMessage()
+            );
+
+            return "redirect:/details/" + propertyId;
+        }
+
         BookingForm bookingForm = new BookingForm();
         bookingForm.setPropertyId(propertyId);
         bookingForm.setCheckIn(checkIn);
