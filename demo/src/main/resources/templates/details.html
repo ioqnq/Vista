@@ -13,27 +13,6 @@
 
 <main class="page-shell">
 
-  <section class="search-panel">
-    <form th:action="@{/results}" method="get" class="search-grid">
-      <div class="field-group">
-        <label for="location">Location</label>
-        <input id="location" name="location" type="text" placeholder="Rome, Center">
-      </div>
-      <div class="field-group">
-        <label for="date">Date</label>
-        <input id="date" type="text" value="12-17 Sept.">
-      </div>
-      <div class="field-group">
-        <label for="people">People</label>
-        <input id="people" type="number" min="1" max="30" placeholder="Number of guests">
-      </div>
-      <div class="field-group button-wrap">
-        <label>&nbsp;</label>
-        <button class="btn btn-primary" type="submit">Search</button>
-      </div>
-    </form>
-  </section>
-
   <section class="property-hero">
 
     <div class="image-gallery" onclick="openGallery()">
@@ -89,17 +68,34 @@
         <div class="form-row">
           <div class="input-col">
             <label for="checkIn">Check-in</label>
-            <input type="date" id="checkIn" name="checkIn" required>
+           <input
+              type="date"
+              id="checkIn"
+              name="checkIn"
+              required
+              th:value="${param.checkIn != null ? param.checkIn[0] : ''}">
           </div>
 
           <div class="input-col">
             <label for="checkOut">Check-out</label>
-            <input type="date" id="checkOut" name="checkOut" required>
+            <input
+              type="date"
+              id="checkOut"
+              name="checkOut"
+              required
+              th:value="${param.checkOut != null ? param.checkOut[0] : ''}">
           </div>
 
           <div class="input-col">
             <label for="guests">Guests</label>
-            <input type="number" id="guests" name="guests" min="1" th:attr="max=${property.maxGuests}" required>
+            <input
+              type="number"
+              id="guests"
+              name="guests"
+              min="1"
+              th:attr="max=${property.maxGuests}"
+              th:value="${param.guests != null ? param.guests[0] : ''}"
+              required>
           </div>
         </div>
 
@@ -224,7 +220,12 @@
     const propTo = document.getElementById('propAvailableTo')?.value;
 
     if (checkinInput && checkoutInput) {
-      const today = new Date().toISOString().split('T')[0];
+      const now = new Date();
+
+      const today = new Date(
+          now.getTime() -
+          now.getTimezoneOffset() * 60000
+      ).toISOString().slice(0, 10);
 
       // Determine the earliest allowed date (Today, or the Host's start date if it's in the future)
       let minStartDate = today;
@@ -241,19 +242,40 @@
         checkoutInput.setAttribute('max', propTo);
       }
 
-      checkinInput.addEventListener('change', function() {
-        const checkinDate = new Date(this.value);
-        checkinDate.setDate(checkinDate.getDate() + 1);
-        const nextDay = checkinDate.toISOString().split('T')[0];
+      function updateCheckoutMin() {
 
-        // Check-out must be at least the day after check-in
-        checkoutInput.setAttribute('min', nextDay);
-
-        // Clear check-out if it became invalid
-        if (checkoutInput.value && checkoutInput.value <= this.value) {
-          checkoutInput.value = '';
+        if (!checkinInput.value) {
+            checkoutInput.min = minStartDate;
+            return;
         }
-      });
+
+        const checkinDate = new Date(
+            checkinInput.value + 'T00:00:00Z'
+        );
+
+        checkinDate.setUTCDate(
+            checkinDate.getUTCDate() + 1
+        );
+
+        const nextDay = checkinDate
+            .toISOString()
+            .slice(0, 10);
+
+        checkoutInput.min = nextDay;
+
+        if (checkoutInput.value &&
+                checkoutInput.value < nextDay) {
+
+            checkoutInput.value = '';
+        }
+      }
+
+      checkinInput.addEventListener(
+          'change',
+          updateCheckoutMin
+      );
+
+      updateCheckoutMin();
     }
 
     // --- 3. Description "See More" Toggle ---

@@ -902,3 +902,20 @@ a:focus-visible, button:focus-visible, .chip:focus-visible {
         transition: none;
     }
 }
+
+/* Search date fields */
+
+.search-panel .search-grid .field-group input[type="date"] {
+    color: var(--text);
+    min-width: 0;
+}
+
+/* Search validation */
+
+.vista-form-error {
+    flex: 1 1 100%;
+    margin: 0;
+    color: #b42318;
+    font-weight: 600;
+    font-size: 13px;
+}

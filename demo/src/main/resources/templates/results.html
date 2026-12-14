@@ -29,14 +29,36 @@
         </div>
 
         <div class="field-group">
-          <label for="date">Date</label>
-          <input id="date" type="text" value="12-17 Sept.">
+          <label for="searchCheckIn">Check-in</label>
+
+          <input
+              id="searchCheckIn"
+              name="checkIn"
+              type="date"
+              th:value="${param.checkIn != null ? param.checkIn[0] : ''}">
+        </div>
+
+        <div class="field-group">
+          <label for="searchCheckOut">Check-out</label>
+
+          <input
+              id="searchCheckOut"
+              name="checkOut"
+              type="date"
+              th:value="${param.checkOut != null ? param.checkOut[0] : ''}">
         </div>
 
         <div class="field-group">
           <label for="topPeople">People</label>
           <input id="topPeople" type="number" min="1" max="30" placeholder="Number of guests" th:value="${param.minGuests != null ? param.minGuests[0] : ''}">
         </div>
+
+        <p
+            th:if="${searchError}"
+            th:text="${searchError}"
+            class="vista-form-error"
+            role="alert">
+        </p>
 
         <div class="field-group button-wrap">
           <label>&nbsp;</label>
@@ -136,7 +158,17 @@
                 <span class="rating">★ <span th:text="${property.rating}">4.8</span></span>
               </div>
               <p class="price" th:text="'$' + ${property.pricePerNight}">$200</p>
-              <a th:href="@{/details/{id}(id=${property.id})}" class="btn btn-primary btn-small">View details</a>
+              <a
+                  th:href="@{/details/{id}(
+                      id=${property.id},
+                      checkIn=${param.checkIn != null ? param.checkIn[0] : ''},
+                      checkOut=${param.checkOut != null ? param.checkOut[0] : ''},
+                      guests=${param.minGuests != null ? param.minGuests[0] : ''}
+                  )}"
+                  class="btn btn-primary btn-small">
+
+                  View details
+              </a>
             </div>
           </article>
         </div>
@@ -189,29 +221,107 @@
 </main>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function() {
-    // 1. Restore scroll position smoothly after auto-submit
-    if (sessionStorage.getItem("scrollPos")) {
-      window.scrollTo(0, sessionStorage.getItem("scrollPos"));
-      sessionStorage.removeItem("scrollPos");
-    }
+    document.addEventListener("DOMContentLoaded", function () {
 
-    // 2. Sync "Top People" input with "Sidebar People" slider
-    const topPeople = document.getElementById("topPeople");
-    const sidebarPeople = document.getElementById("sidebarPeople");
+        // Restore scroll position after filter submissions
+        const savedScroll = sessionStorage.getItem("scrollPos");
 
-    if (topPeople && sidebarPeople) {
-      topPeople.addEventListener("change", function() {
-        // Update the hidden slider to match the top input
-        sidebarPeople.value = this.value;
-      });
-    }
-  });
+        if (savedScroll !== null) {
+            window.scrollTo(0, Number(savedScroll));
+            sessionStorage.removeItem("scrollPos");
+        }
 
-  // Save the exact scroll position right before the form submits
-  document.getElementById("filterForm").addEventListener("submit", function() {
-    sessionStorage.setItem("scrollPos", window.scrollY);
-  });
+        // Synchronize the top Guests input and sidebar slider
+        const topPeople = document.getElementById("topPeople");
+        const sidebarPeople = document.getElementById("sidebarPeople");
+
+        if (topPeople && sidebarPeople) {
+
+            topPeople.addEventListener("input", function () {
+                if (this.value) {
+                    sidebarPeople.value = this.value;
+                }
+            });
+
+            sidebarPeople.addEventListener("input", function () {
+                topPeople.value = this.value;
+            });
+        }
+
+        // Calendar
+        const checkIn = document.getElementById("searchCheckIn");
+        const checkOut = document.getElementById("searchCheckOut");
+
+        const today = new Date();
+        const localToday = new Date(
+            today.getTime() -
+            today.getTimezoneOffset() * 60000
+        ).toISOString().slice(0, 10);
+
+        checkIn.min = localToday;
+        checkOut.min = localToday;
+
+        function updateCheckoutMin() {
+
+            if (checkIn.value) {
+
+                const date = new Date(
+                    checkIn.value + "T00:00:00Z"
+                );
+
+                date.setUTCDate(date.getUTCDate() + 1);
+
+                const nextDay = date.toISOString().slice(0, 10);
+
+                checkOut.min = nextDay;
+
+                if (checkOut.value &&
+                        checkOut.value < nextDay) {
+
+                    checkOut.value = "";
+                }
+
+            } else {
+                checkOut.min = localToday;
+            }
+        }
+
+        checkIn.addEventListener("change", updateCheckoutMin);
+        updateCheckoutMin();
+
+        // Validate the date range before searching
+        document.getElementById("filterForm")
+            .addEventListener("submit", function (event) {
+
+                const start = checkIn.value;
+                const end = checkOut.value;
+
+                if ((start && !end) || (!start && end)) {
+
+                    event.preventDefault();
+
+                    alert(
+                        "Please select both check-in and check-out dates, " +
+                        "or leave both empty."
+                    );
+
+                    return;
+                }
+
+                if (start && end && end <= start) {
+
+                    event.preventDefault();
+
+                    alert("Check-out must be after check-in.");
+                    return;
+                }
+
+                sessionStorage.setItem(
+                    "scrollPos",
+                    window.scrollY
+                );
+            });
+    });
 </script>
 
 <div th:replace="~{fragments/footer :: footer}"></div>

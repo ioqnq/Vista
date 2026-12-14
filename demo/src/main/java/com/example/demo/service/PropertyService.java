@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -53,6 +54,8 @@ public class PropertyService {
             Boolean parking,
             Boolean restaurant,
             Boolean frontDesk,
+            LocalDate checkIn,
+            LocalDate checkOut,
             String sortType,
             int page) {
 
@@ -114,6 +117,10 @@ public class PropertyService {
                 parking,
                 restaurant,
                 frontDesk,
+                checkIn,
+                checkOut,
+                checkIn == null ? null : checkIn.toString(),
+                checkOut == null ? null : checkOut.toString(),
                 pageable
         );
     }
